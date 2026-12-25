@@ -51,6 +51,8 @@ jobs:
           FIREBASE_AUTH_EMAIL: ${{ secrets.FIREBASE_EMAIL }}
           FIREBASE_AUTH_PASSWORD: ${{ secrets.FIREBASE_PASSWORD }}
           APP_ENCRYPTION_SECRET: ${{ secrets.STUDIO_MASTER_KEY }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
         run: |
           EP_COUNT="${{ github.event.inputs.episodes || '1' }}"
           DO_UPLOAD="${{ github.event.inputs.upload || 'true' }}"
