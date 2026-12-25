@@ -1,0 +1,35 @@
+# Render.com Free Docker Blueprint ($0/month, No Credit Card Required!)
+# Region: Singapore (closest to Vietnam) | FFmpeg + Edge-TTS + 21-Agent Cozy Campus
+services:
+  - type: web
+    name: yt-visual-playbook-studio-2
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: TIMEZONE
+        value: Asia/Ho_Chi_Minh
+      - key: AUTO_DAILY_ENABLED
+        value: "true"
+      - key: AUTO_DAILY_TIME
+        value: "21:00"
+      - key: YOUTUBE_DEFAULT_PRIVACY
+        value: public
+      - key: OFFICE_MODE
+        value: full
+      - key: TTS_PRIMARY_PROVIDER
+        value: edge-tts
+      - key: FIREBASE_PROJECT_ID
+        value: still-frame-wlkqp
+      - key: FIREBASE_DATABASE_ID
+        value: ai-studio-fe2a9333-b88f-4875-b429-b19fd45a02f7
+      - key: YOUTUBE_CLIENT_ID
+        value: 510221935661-ech040dgucpvi5ppec4o3d495kq18pqj.apps.googleusercontent.com
+      - key: APP_ENCRYPTION_SECRET
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
