@@ -47,10 +47,10 @@ jobs:
         env:
           CINEMA_60FPS: "1"
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
-          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
-          FIREBASE_EMAIL: ${{ secrets.FIREBASE_EMAIL }}
-          FIREBASE_PASSWORD: ${{ secrets.FIREBASE_PASSWORD }}
-          STUDIO_MASTER_KEY: ${{ secrets.STUDIO_MASTER_KEY }}
+          FIREBASE_WEB_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_AUTH_EMAIL: ${{ secrets.FIREBASE_EMAIL }}
+          FIREBASE_AUTH_PASSWORD: ${{ secrets.FIREBASE_PASSWORD }}
+          APP_ENCRYPTION_SECRET: ${{ secrets.STUDIO_MASTER_KEY }}
         run: |
           EP_COUNT="${{ github.event.inputs.episodes || '1' }}"
           DO_UPLOAD="${{ github.event.inputs.upload || 'true' }}"
