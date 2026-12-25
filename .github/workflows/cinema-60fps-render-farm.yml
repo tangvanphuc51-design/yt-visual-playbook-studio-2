@@ -1,0 +1,57 @@
+name: Cinema 5.0 1080p 60FPS Render Farm (4-vCPU Free)
+
+on:
+  schedule:
+    # Daily 13:30 UTC = 20:30 VN -> finishes 1080p 60FPS + 60FPS Short & publishes right at 21:00 VN (09:00 AM EST)!
+    - cron: "30 13 * * *"
+  workflow_dispatch:
+    inputs:
+      episodes:
+        description: "Số tập 1080p 60FPS (+ Shorts 60FPS) muốn dựng & đăng (1-4)"
+        required: true
+        default: "1"
+      upload:
+        description: "Tự động đăng PUBLIC lên YouTube PVconnect (true/false)"
+        required: true
+        default: "true"
+
+concurrency:
+  group: cinema-60fps-render-farm
+  cancel-in-progress: false
+
+jobs:
+  render-1080p-60fps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg & TrueType Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation
+
+      - name: Unpack studio_bundle.json & install dependencies
+        run: |
+          python -c "import json, pathlib; [((pathlib.Path('.')/k).parent.mkdir(parents=True, exist_ok=True), (pathlib.Path('.')/k).write_text(v, encoding='utf-8')) for k,v in json.load(open('studio_bundle.json', encoding='utf-8')).items()]"
+          pip install --quiet --upgrade pip
+          pip install --quiet .
+
+      - name: Run 22-Agent Cinema 5.0 (1080p 60FPS Long-Form + 1080x1920 60FPS Short)
+        env:
+          CINEMA_60FPS: "1"
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_EMAIL: ${{ secrets.FIREBASE_EMAIL }}
+          FIREBASE_PASSWORD: ${{ secrets.FIREBASE_PASSWORD }}
+          STUDIO_MASTER_KEY: ${{ secrets.STUDIO_MASTER_KEY }}
+        run: |
+          EP_COUNT="${{ github.event.inputs.episodes || '1' }}"
+          DO_UPLOAD="${{ github.event.inputs.upload || 'true' }}"
+          python -m app.farm_runner --episodes "$EP_COUNT" --upload "$DO_UPLOAD"
