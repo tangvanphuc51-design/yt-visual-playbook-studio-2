@@ -1,0 +1,42 @@
+name: YT Studio 2.0 Free 24/7 Keep-Alive & Daily Cron (0 USD)
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+    - cron: "0 1 * * *"
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Action: keepalive | trend | daily_shift"
+        default: "keepalive"
+        required: true
+
+jobs:
+  trigger-studio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Keep-Alive & Trigger Studio 2.0 on Render
+        env:
+          STUDIO_URL: ${{ secrets.STUDIO_URL || 'https://yt-visual-playbook-studio-2.onrender.com' }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          BASE="${STUDIO_URL%/}"
+          echo ">>> Pinging ${BASE}/healthz..."
+          for i in 1 2 3; do
+            if curl -fsS --max-time 60 "${BASE}/healthz"; then
+              echo ""
+              break
+            fi
+            echo "Waking up Render Free (attempt $i)..."
+            sleep 20
+          done
+          EVENT_CRON="${{ github.event.schedule }}"
+          MANUAL_ACT="${{ github.event.inputs.action }}"
+          if [ "$EVENT_CRON" = "0 1 * * *" ] || [ "$MANUAL_ACT" = "trend" ]; then
+            curl -fsS --max-time 60 -X POST -H "Authorization: Bearer ${CRON_SECRET}" "${BASE}/api/cron/trend-scout"
+          elif [ "$EVENT_CRON" = "0 14 * * *" ] || [ "$MANUAL_ACT" = "daily_shift" ]; then
+            curl -fsS --max-time 60 -X POST -H "Authorization: Bearer ${CRON_SECRET}" "${BASE}/api/cron/daily-shift"
+          else
+            echo ">>> Keep-alive OK."
+          fi
